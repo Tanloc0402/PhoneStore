@@ -6,7 +6,7 @@
  *
  * Kiem tra: moi trang hien thi noi dung (khong trang trang), khong loi JavaScript,
  * khong co link noi bo dan toi trang 404, luong mua hang COD qua giao dien,
- * phan quyen (customer khong vao duoc /admin). Chup anh man hinh vao docs/screenshots.
+ * phan quyen (customer khong vao duoc /admin). Chup anh man hinh vao tests/screenshots.
  */
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const BASE = process.env.UI_BASE || 'http://localhost:5173';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SHOTS = path.resolve(here, '../docs/screenshots');
+const SHOTS = path.resolve(here, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const BROWSERS = [

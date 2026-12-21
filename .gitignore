@@ -25,6 +25,7 @@ frontend/dist/
 # ===== Ket qua chay test (sinh lai moi lan chay) =====
 tests/node_modules/
 tests/*-result.json
+tests/screenshots/
 
 # ===== IDE / He dieu hanh =====
 .idea/

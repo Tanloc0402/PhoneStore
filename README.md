@@ -21,8 +21,6 @@
 | Node.js | 20 trở lên | `node -v` |
 | MySQL Server | 8.0 trở lên, đang chạy | `Get-Service *mysql*` |
 
-Hướng dẫn cài từng phần mềm: [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md).
-
 ### Bước 1 – Tạo database và user MySQL
 
 Mở MySQL Workbench (hoặc `mysql -u root -p`) bằng tài khoản root, chạy:
@@ -42,13 +40,13 @@ Không cần tạo bảng: Backend tự tạo bảng và dữ liệu mẫu (Flyw
 cd backend
 copy .env.example .env
 notepad .env          # sua DB_PASSWORD = mat khau o Buoc 1 (cac dong khac giu nguyen)
-mvn clean package     # build + chay 17 unit test
+mvn clean package     # build + chay 24 unit test
 java -jar target\phonestore-backend-1.0.0.jar
 ```
 
 Chạy thành công khi thấy dòng `Started PhoneStoreApplication`. Kiểm tra nhanh: mở http://localhost:8080/api/products phải thấy dữ liệu JSON.
 
-> `JWT_SECRET` trong `.env` để trống thì Backend tự sinh secret ngẫu nhiên (phải đăng nhập lại sau mỗi lần restart). Muốn cố định, tạo chuỗi bằng lệnh trong [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md#3-cấu-hình-môi-trường-mật-khẩu--secret).
+> `JWT_SECRET` trong `.env` để trống thì Backend tự sinh secret ngẫu nhiên (phải đăng nhập lại sau mỗi lần restart). Muốn cố định, tạo chuỗi ngẫu nhiên ≥ 32 ký tự bằng lệnh `powershell -c "[Convert]::ToBase64String((1..48|%{Get-Random -Max 256}))"` rồi điền vào `JWT_SECRET`.
 
 ### Bước 3 – Chạy Frontend (cửa sổ PowerShell thứ hai)
 
@@ -91,7 +89,7 @@ node tests\readonly-check-api.mjs                          # 36 ca: moi API + ph
 cd tests; npm install; node readonly-check-ui.mjs          # 29 ca: duyet giao dien bang Chrome/Edge
 ```
 
-Lỗi thường gặp (sai mật khẩu MySQL, trùng cổng, CORS…): xem mục 8 trong [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md#8-xử-lý-sự-cố-thường-gặp).
+Lỗi thường gặp: sai `DB_PASSWORD` trong `backend/.env` (Backend báo `Access denied`), cổng 8080/5173 đang bị chiếm, hoặc mở web bằng `127.0.0.1` thay vì `localhost` (lỗi CORS / cookie).
 
 ---
 
@@ -123,12 +121,10 @@ Lỗi thường gặp (sai mật khẩu MySQL, trùng cổng, CORS…): xem mụ
 PHONEStore/
 ├── backend/            Spring Boot REST API
 │   ├── .env.example    Mẫu cấu hình – sao chép thành .env (không commit .env)
-│   └── src/main/resources/db/migration/   Flyway V1..V4 (schema + dữ liệu mẫu)
+│   └── src/main/resources/db/migration/   Flyway V1..V5 (schema + dữ liệu mẫu)
 ├── frontend/           React + Vite
+├── render.yaml         Cấu hình triển khai Render (Backend Docker + TiDB Cloud)
 ├── database/           phonestore.sql, README_DATABASE.md
-├── docs/               Báo cáo, thiết kế CSDL, API, cài đặt, use case, test case
-│   ├── diagrams/       Sơ đồ PlantUML
-│   └── screenshots/    28 ảnh chụp màn hình thật
 └── tests/              Script kiểm thử API / giao diện
 ```
 
@@ -136,24 +132,14 @@ PHONEStore/
 
 | Tài liệu | Nội dung |
 |---|---|
-| [docs/BAO_CAO_DO_AN.md](docs/BAO_CAO_DO_AN.md) | Báo cáo đồ án (5 chương) |
-| [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md) | Cài đặt chi tiết, xử lý sự cố |
-| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Thiết kế CSDL 17 bảng |
-| [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Tài liệu REST API |
-| [docs/USE_CASE.md](docs/USE_CASE.md) | Đặc tả Use Case |
-| [docs/TEST_CASES.md](docs/TEST_CASES.md) | Kịch bản và kết quả kiểm thử (theo từng giai đoạn) |
-| [docs/PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md) | Tiến độ |
 | [database/README_DATABASE.md](database/README_DATABASE.md) | Tạo / import / reset database |
-| [CHECKLIST_FINAL_SUBMISSION.md](CHECKLIST_FINAL_SUBMISSION.md) | Việc cần làm trước khi nộp / bảo vệ |
 
 ## Kiểm thử
 
 | Bộ kiểm thử | Lệnh | Ghi dữ liệu? | Kết quả gần nhất |
 |---|---|---|---|
-| Unit test Backend | `cd backend; mvn clean test` | Không | 17/17 PASS |
+| Unit test Backend | `cd backend; mvn clean test` | Không | 24/24 PASS |
 | API chỉ đọc | `node tests\readonly-check-api.mjs` | Không | 36/36 PASS |
 | Giao diện chỉ đọc | `cd tests; node readonly-check-ui.mjs` | Không | 29/29 PASS |
 | API end-to-end đầy đủ | `node tests\api-e2e.mjs` | **Có** (tài khoản, sản phẩm, đơn test) | 104/104 PASS |
-| Giao diện đầy đủ + chụp ảnh | `cd tests; node ui-smoke.mjs` | **Có** (đăng ký, đặt hàng; ghi đè ảnh chụp) | 33/33 PASS |
-
-Chi tiết từng ca kiểm thử và thời điểm chạy: [docs/TEST_CASES.md](docs/TEST_CASES.md).
+| Giao diện đầy đủ + chụp ảnh | `cd tests; node ui-smoke.mjs` | **Có** (đăng ký, đặt hàng; ảnh chụp lưu vào `tests/screenshots/`) | 33/33 PASS |

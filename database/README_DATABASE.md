@@ -3,7 +3,7 @@
 - Hệ quản trị: **MySQL 8.0+** (đã chạy thực tế trên MySQL 9.1.0)
 - Tên database: `phonestore` – charset `utf8mb4`, collation `utf8mb4_unicode_ci`, engine `InnoDB`
 - 17 bảng nghiệp vụ + 1 bảng `flyway_schema_history` do Flyway quản lý.
-- Thiết kế chi tiết: [docs/DATABASE_DESIGN.md](../docs/DATABASE_DESIGN.md)
+- Schema đầy đủ: `backend/src/main/resources/db/migration/V1__create_schema.sql` (và `database/phonestore.sql`)
 
 ## Có 2 cách tạo database
 
