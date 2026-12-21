@@ -44,7 +44,14 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: CORS_ALLOWED_ORIGINS
-        value: https://phonestore-frontend.onrender.com
+        value: https://phonestore-frontend-oxlu.onrender.com
 
-  # phonestore-frontend (Static Site) se duoc them vao day SAU KHI backend co URL thuc te,
-  # de rewrite /api va /uploads tro dung backend cua du an (ten phonestore-backend.onrender.com da co nguoi dung).
+  # phonestore-frontend (Static Site, URL https://phonestore-frontend-oxlu.onrender.com) da duoc tao
+  # tren Render Dashboard (KHONG nam trong Blueprint nay; them vao day se tao ra mot service trung lap).
+  # Cau hinh tren Dashboard:
+  #   Root Directory: frontend | Build Command: npm install && npm run build | Publish Directory: dist
+  #   Environment: VITE_API_BASE_URL=/api (tuy chon - ban build production mac dinh da dung /api)
+  #   Redirects/Rewrites (dung thu tu):
+  #     /api/*     -> https://phonestore-backend-ygms.onrender.com/api/*      Rewrite
+  #     /uploads/* -> https://phonestore-backend-ygms.onrender.com/uploads/*  Rewrite
+  #     /*         -> /index.html                                              Rewrite

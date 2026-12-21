@@ -9,7 +9,10 @@ import axios from 'axios';
  *    withCredentials: true de trinh duyet gui cookie nay khi goi /api/auth/refresh.
  *  - Khi API tra 401 (token het han), tu dong goi refresh 1 lan roi thu lai request.
  */
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+// Khong dat VITE_API_BASE_URL: dev (npm run dev) -> Backend local; ban build production -> "/api"
+// cung ten mien (Render Static Site rewrite /api, /uploads sang Backend). Khong bao gio build ra localhost.
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:8080/api' : '/api');
 
 /**
  * Goc cua Backend de ghep voi duong dan tuong doi (vd anh upload "/uploads/products/abc.jpg").
