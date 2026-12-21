@@ -1,0 +1,55 @@
+@startuml sequence-login
+title PHONEStore - Biểu đồ tuần tự: Đăng nhập, gọi API và làm mới phiên
+autonumber
+actor "Người dùng" as U
+participant "React SPA\n(AuthContext, api.js)" as FE
+participant "JwtAuthenticationFilter" as F
+participant "AuthController" as AC
+participant "AuthService" as AS
+participant "JwtService" as JWT
+database "MySQL" as DB
+
+U -> FE : Nhập email, mật khẩu
+FE -> AC : POST /api/auth/login
+AC -> AS : login(request)
+AS -> DB : SELECT user theo email
+DB --> AS : user (password_hash BCrypt)
+AS -> AS : BCrypt.matches(password, hash)
+alt Sai thông tin
+  AS --> AC : 401 "Email hoặc mật khẩu không đúng"
+  AC --> FE : 401
+else Tài khoản bị khóa
+  AS --> AC : 403
+else Hợp lệ
+  AS -> JWT : tạo access token (30 phút, role)
+  AS -> AS : sinh refresh token ngẫu nhiên
+  AS -> DB : INSERT refresh_tokens(token_hash = SHA-256)
+  AS --> AC : accessToken + refreshToken
+  AC --> FE : 200 {accessToken, user}\nSet-Cookie: ps_refresh (HttpOnly, SameSite=Strict)
+  FE -> FE : lưu accessToken trong bộ nhớ\n(không dùng localStorage)
+end
+
+== Gọi API được bảo vệ ==
+FE -> F : GET /api/cart\nAuthorization: Bearer <access>
+F -> JWT : kiểm tra chữ ký, hạn
+F -> DB : nạp user, kiểm tra is_active
+F --> FE : 200 dữ liệu giỏ hàng
+
+== Access token hết hạn / tải lại trang (F5) ==
+FE -> F : GET /api/orders (token hết hạn)
+F --> FE : 401 TOKEN_EXPIRED
+FE -> AC : POST /api/auth/refresh (cookie ps_refresh)
+AC -> AS : refresh(cookie)
+AS -> DB : tìm token_hash, kiểm tra chưa thu hồi, còn hạn
+AS -> DB : thu hồi token cũ, lưu token mới (xoay vòng)
+AC --> FE : 200 {accessToken mới} + cookie mới
+FE -> F : gửi lại GET /api/orders
+F --> FE : 200
+
+== Đăng xuất ==
+U -> FE : Bấm "Đăng xuất"
+FE -> AC : POST /api/auth/logout
+AC -> DB : revoked = TRUE
+AC --> FE : 200, xóa cookie (Max-Age=0)
+FE -> FE : xóa accessToken, user
+@enduml

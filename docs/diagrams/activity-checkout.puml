@@ -1,0 +1,62 @@
+@startuml activity-checkout
+title PHONEStore - Biểu đồ hoạt động: Đặt hàng COD
+
+|Khách hàng|
+start
+:Mở trang Giỏ hàng;
+if (Giỏ hàng trống?) then (có)
+  :Hiển thị "Giỏ hàng trống";
+  stop
+endif
+:Bấm "Tiến hành đặt hàng";
+|Frontend|
+if (Đã đăng nhập?) then (chưa)
+  :Chuyển tới /login\n(nhớ trang cần quay lại);
+  stop
+endif
+:Tải danh sách địa chỉ;
+|Khách hàng|
+:Chọn hoặc thêm địa chỉ giao hàng;
+:Nhập mã giảm giá (tùy chọn);
+|Backend|
+:POST /api/orders/preview;
+:Tính tạm tính từ giá trong DB,\nkiểm tra mã giảm giá,\ntính phí ship, tổng tiền;
+|Frontend|
+:Hiển thị tóm tắt đơn hàng;
+|Khách hàng|
+:Bấm "Đặt hàng";
+|Frontend|
+:POST /api/orders\n{addressId, couponCode, customerNote};
+|Backend|
+:Bắt đầu transaction;
+:Kiểm tra địa chỉ thuộc khách hàng;
+:Khóa các dòng sản phẩm\n(SELECT ... FOR UPDATE);
+if (Sản phẩm ngừng bán\nhoặc không đủ tồn kho?) then (có)
+  :Rollback;
+  :Trả 400 kèm thông báo;
+  |Frontend|
+  :Hiển thị lỗi, cập nhật giỏ;
+  stop
+endif
+|Backend|
+if (Có mã giảm giá?) then (có)
+  :Khóa dòng coupon;
+  if (Mã hợp lệ\n(còn hạn, còn lượt, đủ giá trị)?) then (không)
+    :Rollback, trả 400;
+    stop
+  endif
+  :Tăng used_count;
+endif
+:Tính subtotal, discount,\nshipping_fee, total_amount;
+:Tạo orders (PENDING),\norder_items (snapshot giá),\npayments (COD, UNPAID),\norder_status_histories;
+:Trừ tồn kho;
+:Xóa sản phẩm đã đặt khỏi giỏ;
+:Commit;
+:Trả 201 OrderResponse;
+|Frontend|
+:Làm mới giỏ hàng;
+:Chuyển tới trang "Đặt hàng thành công";
+|Khách hàng|
+:Xem mã đơn, theo dõi trạng thái;
+stop
+@enduml

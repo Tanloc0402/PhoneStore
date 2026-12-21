@@ -1,0 +1,14 @@
+{
+  "name": "phonestore-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "node api-e2e.mjs",
+    "ui": "node ui-smoke.mjs",
+    "check:api": "node readonly-check-api.mjs",
+    "check:ui": "node readonly-check-ui.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

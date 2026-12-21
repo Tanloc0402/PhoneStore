@@ -1,0 +1,38 @@
+package com.phonestore.repository;
+
+import com.phonestore.entity.User;
+import com.phonestore.entity.enums.RoleName;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    Optional<User> findByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByPhone(String phone);
+
+    boolean existsByPhoneAndIdNot(String phone, Long id);
+
+    long countByRole_Name(RoleName roleName);
+
+    @Query("""
+            SELECT u FROM User u
+            WHERE (:role IS NULL OR u.role.name = :role)
+              AND (:active IS NULL OR u.active = :active)
+              AND (:keyword IS NULL
+                   OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR u.phone LIKE CONCAT('%', :keyword, '%'))
+            """)
+    Page<User> search(@Param("keyword") String keyword,
+                      @Param("role") RoleName role,
+                      @Param("active") Boolean active,
+                      Pageable pageable);
+}

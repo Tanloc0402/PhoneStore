@@ -1,0 +1,10 @@
+# Khong dua vao Docker image: bi mat, file build, file tam
+.env
+.env.*
+!.env.example
+target/
+uploads/
+*.log
+.idea/
+.vscode/
+*.iml

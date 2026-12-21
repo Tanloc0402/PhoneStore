@@ -1,0 +1,90 @@
+@startuml usecase
+title PHONEStore - Biểu đồ Use Case tổng quát
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng\n(CUSTOMER)" as Customer
+actor "Quản trị viên\n(ADMIN)" as Admin
+
+Customer -|> Guest
+
+rectangle "Hệ thống PHONEStore" {
+  package "Công khai" {
+    usecase "Xem trang chủ" as UC01
+    usecase "Xem danh sách sản phẩm" as UC02
+    usecase "Tìm kiếm / lọc / sắp xếp" as UC03
+    usecase "Xem chi tiết sản phẩm" as UC04
+    usecase "Xem đánh giá sản phẩm" as UC05
+    usecase "Đăng ký" as UC06
+    usecase "Đăng nhập" as UC07
+  }
+
+  package "Khách hàng" {
+    usecase "Đăng xuất" as UC08
+    usecase "Quản lý thông tin cá nhân" as UC09
+    usecase "Đổi mật khẩu" as UC10
+    usecase "Quản lý giỏ hàng" as UC11
+    usecase "Quản lý địa chỉ giao hàng" as UC12
+    usecase "Đặt hàng COD" as UC13
+    usecase "Áp dụng mã giảm giá" as UC14
+    usecase "Xem lịch sử / chi tiết đơn" as UC15
+    usecase "Hủy đơn hàng (PENDING)" as UC16
+    usecase "Đánh giá sản phẩm đã mua" as UC17
+  }
+
+  package "Quản trị" {
+    usecase "Xem Dashboard / thống kê" as UA01
+    usecase "Quản lý sản phẩm" as UA02
+    usecase "Upload ảnh sản phẩm" as UA03
+    usecase "Quản lý tồn kho" as UA04
+    usecase "Quản lý danh mục" as UA05
+    usecase "Quản lý thương hiệu" as UA06
+    usecase "Quản lý đơn hàng" as UA07
+    usecase "Cập nhật trạng thái đơn" as UA08
+    usecase "Xác nhận thu tiền COD" as UA09
+    usecase "Quản lý khách hàng\n(khóa / mở khóa)" as UA10
+    usecase "Quản lý mã giảm giá" as UA11
+    usecase "Quản lý đánh giá\n(ẩn / hiện)" as UA12
+  }
+}
+
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Guest --> UC04
+Guest --> UC05
+Guest --> UC06
+Guest --> UC07
+
+Customer --> UC08
+Customer --> UC09
+Customer --> UC10
+Customer --> UC11
+Customer --> UC12
+Customer --> UC13
+Customer --> UC15
+Customer --> UC16
+Customer --> UC17
+
+Admin --> UC07
+Admin --> UC08
+Admin --> UA01
+Admin --> UA02
+Admin --> UA05
+Admin --> UA06
+Admin --> UA07
+Admin --> UA10
+Admin --> UA11
+Admin --> UA12
+
+UC03 .> UC02 : <<extend>>
+UC14 .> UC13 : <<extend>>
+UC13 .> UC12 : <<include>>
+UC13 .> UC11 : <<include>>
+UA03 .> UA02 : <<extend>>
+UA04 .> UA02 : <<extend>>
+UA08 .> UA07 : <<extend>>
+UA09 .> UA07 : <<extend>>
+@enduml
