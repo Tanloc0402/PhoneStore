@@ -63,6 +63,9 @@ services:
       # Duong dan tuong doi: trinh duyet goi cung ten mien, Render chuyen tiep sang Backend.
       - key: VITE_API_BASE_URL
         value: /api
+      # Vite 8 can Node ^20.19 hoac >=22.12
+      - key: NODE_VERSION
+        value: "22"
     headers:
       - path: /*
         name: X-Frame-Options
