@@ -45,3 +45,21 @@ Cập nhật: 22/12/2026 (sau rà soát cuối)
 - Lưu ảnh sản phẩm mẫu trên máy chủ thay vì dùng URL công khai.
 - Test tích hợp Spring Boot với Testcontainers MySQL.
 - Triển khai HTTPS, bật `COOKIE_SECURE=true`.
+
+## 4. Triển khai lên Internet (GitHub + TiDB Cloud + Render, ngân sách 0 USD)
+
+Cập nhật: 22/12/2026
+
+| Bước | Trạng thái | Ghi chú |
+|---|---|---|
+| Kiểm tra source, build | Xong | `mvn clean package`: 19/19 test PASS (thêm 2 test upload); `npm run build` thành công |
+| Chuẩn bị production | Xong | `application-prod.properties`, `backend/Dockerfile`, `backend/.dockerignore`, `render.yaml`, health check `/api/health` |
+| Ảnh upload lưu trong DB | Xong | Migration V5 `stored_files` (chỉ thêm bảng). Kiểm tra local: upload 201, đọc lại đúng từng byte, 404/400/403 đúng |
+| Bảo mật trước khi push | Xong | `.gitignore` bổ sung `.env.*`, khóa/chứng chỉ; quét nội dung 305 file staged: không có secret |
+| Git local | Xong | Repo riêng tại thư mục dự án, branch `main`, commit `04c0070` |
+| Tạo repo GitHub PRIVATE + push | **Chờ người dùng** | Máy không có GitHub CLI – người dùng tạo repo trên trình duyệt |
+| TiDB: kiểm tra kết nối TLS, tạo DB | **Chờ người dùng** | Người dùng reset mật khẩu TiDB và điền `backend/.env.tidb` (không commit) |
+| TiDB: Flyway + kiểm thử nghiệp vụ trên DB thử nghiệm | Chưa làm | Dự kiến DB `phonestore_test`, chạy `tests/api-e2e.mjs`, sau đó xóa DB thử nghiệm |
+| TiDB: database production `phonestore` | Chưa làm | Flyway V1–V5 tạo bảng + dữ liệu mẫu (không import trùng) |
+| Render: backend Free + static site | Chưa làm | Blueprint `render.yaml` |
+| Kiểm thử online, tài liệu triển khai | Chưa làm | |
