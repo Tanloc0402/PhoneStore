@@ -10,8 +10,7 @@
 #
 # Frontend goi API qua CUNG ten mien (/api, /uploads duoc Static Site rewrite sang Backend):
 #   cookie dang nhap (HttpOnly, SameSite=Strict) hoat dong, khong phat sinh loi CORS.
-#   Neu Render cap cho Backend mot URL khac "https://phonestore-backend.onrender.com"
-#   (ten da bi nguoi khac dung), hay sua 2 dong "destination" ben duoi cho dung URL thuc te.
+#   Destination cua rewrite PHAI la URL thuc te cua backend (xem Render Dashboard).
 # =====================================================================
 services:
   - type: web
@@ -47,44 +46,5 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         value: https://phonestore-frontend.onrender.com
 
-  - type: web
-    name: phonestore-frontend
-    runtime: static
-    branch: main
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    autoDeploy: true
-    pullRequestPreviewsEnabled: false
-    buildFilter:
-      paths:
-        - frontend/**
-    envVars:
-      # Duong dan tuong doi: trinh duyet goi cung ten mien, Render chuyen tiep sang Backend.
-      - key: VITE_API_BASE_URL
-        value: /api
-      # Vite 8 can Node ^20.19 hoac >=22.12
-      - key: NODE_VERSION
-        value: "22"
-    headers:
-      - path: /*
-        name: X-Frame-Options
-        value: DENY
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
-    routes:
-      # Thu tu quan trong: quy tac cu the dat truoc quy tac tong quat.
-      - type: rewrite
-        source: /api/*
-        destination: https://phonestore-backend.onrender.com/api/*
-      - type: rewrite
-        source: /uploads/*
-        destination: https://phonestore-backend.onrender.com/uploads/*
-      # React Router: moi duong dan khac tra ve index.html (HTTP 200)
-      - type: rewrite
-        source: /*
-        destination: /index.html
+  # phonestore-frontend (Static Site) se duoc them vao day SAU KHI backend co URL thuc te,
+  # de rewrite /api va /uploads tro dung backend cua du an (ten phonestore-backend.onrender.com da co nguoi dung).
