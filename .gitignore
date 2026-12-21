@@ -32,3 +32,4 @@ tests/*-result.json
 *.iml
 .DS_Store
 Thumbs.db
+*.stackdump

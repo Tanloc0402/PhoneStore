@@ -58,7 +58,7 @@ const a = await (await browser.newContext({ viewport: { width: 1440, height: 900
 a.on('pageerror', (e) => errors.push(`admin: ${e.message}`));
 // 401 cua /auth/refresh khi chua co cookie la hanh vi du kien (AuthContext thu khoi phuc phien).
 a.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('401')) errors.push(`admin console: ${m.text()}`); });
-await login(a, 'admin@phonestore.vn', 'Admin@123');
+await login(a, 'admin@phonestore.vn', process.env.ADMIN_PASSWORD || 'Admin@123');
 check('Admin dang nhap -> /admin', new URL(a.url()).pathname === '/admin');
 check('Dashboard ve bieu do (canvas)', await a.locator('canvas').first().waitFor({ timeout: 15000 }).then(() => true, () => false));
 for (const path of ['/admin/products', '/admin/products/new', '/admin/products/1/edit', '/admin/categories', '/admin/brands',

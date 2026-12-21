@@ -13,6 +13,7 @@ import java.util.Properties;
  * Chay (can JDK 17+ va file mysql-connector-j trong ~/.m2):
  *   java -cp <mysql-connector-j.jar> database/tidb/TiDbCheck.java info
  *   java -cp <...> database/tidb/TiDbCheck.java create <ten_db>        (CREATE DATABASE IF NOT EXISTS)
+ *   java -cp <...> database/tidb/TiDbCheck.java enable-check           (SET GLOBAL tidb_enable_check_constraint=ON)
  *   java -cp <...> database/tidb/TiDbCheck.java counts <ten_db>        (dem ban ghi tung bang)
  *   java -cp <...> database/tidb/TiDbCheck.java schema <ten_db>        (PK, FK, UNIQUE, CHECK, index)
  *   java -cp <...> database/tidb/TiDbCheck.java drop-test <ten_db>     (CHI cho phep DB co hau to _test)
@@ -39,7 +40,7 @@ public class TiDbCheck {
             System.exit(2);
         }
 
-        String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + (mode.equals("create") || mode.equals("info") || mode.equals("drop-test") ? "" : db)
+        String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + (mode.equals("create") || mode.equals("info") || mode.equals("drop-test") || mode.equals("enable-check") ? "" : db)
                 + "?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=15000";
         try (Connection c = DriverManager.getConnection(url, user, pass); Statement st = c.createStatement()) {
             switch (mode) {
@@ -48,6 +49,10 @@ public class TiDbCheck {
                     st.executeUpdate("CREATE DATABASE IF NOT EXISTS `" + db + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
                     System.out.println("OK: database " + db + " san sang");
                     print(st, "SELECT SCHEMA_NAME, DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='" + db + "'");
+                }
+                case "enable-check" -> {
+                    st.execute("SET GLOBAL tidb_enable_check_constraint = ON");
+                    print(st, "SELECT @@GLOBAL.tidb_enable_check_constraint AS tidb_enable_check_constraint");
                 }
                 case "counts" -> counts(st, db);
                 case "schema" -> schema(st, db);

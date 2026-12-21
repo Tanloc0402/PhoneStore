@@ -76,7 +76,11 @@ npm run dev
 | Quản trị viên | admin@phonestore.vn | Admin@123 |
 | Khách hàng | customer@phonestore.vn | Customer@123 |
 
-Hai tài khoản này được tạo sẵn bởi migration Flyway (mật khẩu lưu dạng BCrypt). Mã giảm giá để thử khi thanh toán: `WELCOME10`, `GIAM300K`, `FLAGSHIP1TR`.
+Hai tài khoản này được tạo sẵn bởi migration Flyway (mật khẩu lưu dạng BCrypt). Mật khẩu trên **chỉ dùng khi chạy trên máy (local)**.
+
+> **Bản online:** mật khẩu admin `Admin@123` bị vô hiệu hóa. Khi chạy profile `prod`, backend bắt buộc có biến môi trường `ADMIN_PASSWORD` (≥ 12 ký tự, nhập trên Render Dashboard) và tự thay mật khẩu demo của admin bằng giá trị này; thiếu biến thì backend không khởi động. Mật khẩu admin online được gửi riêng cho giảng viên, không ghi trong repository. Tài khoản khách hàng demo vẫn dùng `Customer@123`.
+
+Mã giảm giá để thử khi thanh toán: `WELCOME10`, `GIAM300K`, `FLAGSHIP1TR`.
 
 Database mới cài chỉ có sản phẩm, tài khoản và mã giảm giá, chưa có đơn hàng. Muốn Dashboard có số liệu doanh thu, chạy thêm (Backend đang chạy): `node tests\seed-demo-orders.mjs`. Lệnh này tạo 7 đơn hàng ở đủ trạng thái và 3 đánh giá.
 

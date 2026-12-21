@@ -56,10 +56,11 @@ Cập nhật: 22/12/2026
 | Chuẩn bị production | Xong | `application-prod.properties`, `backend/Dockerfile`, `backend/.dockerignore`, `render.yaml`, health check `/api/health` |
 | Ảnh upload lưu trong DB | Xong | Migration V5 `stored_files` (chỉ thêm bảng). Kiểm tra local: upload 201, đọc lại đúng từng byte, 404/400/403 đúng |
 | Bảo mật trước khi push | Xong | `.gitignore` bổ sung `.env.*`, khóa/chứng chỉ; quét nội dung 305 file staged: không có secret |
-| Git local | Xong | Repo riêng tại thư mục dự án, branch `main`, commit `04c0070` |
-| Tạo repo GitHub PRIVATE + push | **Chờ người dùng** | Máy không có GitHub CLI – người dùng tạo repo trên trình duyệt |
-| TiDB: kiểm tra kết nối TLS, tạo DB | **Chờ người dùng** | Người dùng reset mật khẩu TiDB và điền `backend/.env.tidb` (không commit) |
-| TiDB: Flyway + kiểm thử nghiệp vụ trên DB thử nghiệm | Chưa làm | Dự kiến DB `phonestore_test`, chạy `tests/api-e2e.mjs`, sau đó xóa DB thử nghiệm |
+| Git local | Xong | Repo riêng tại thư mục dự án, branch `main`; tác giả commit dùng email ẩn GitHub (noreply) |
+| Repo GitHub PUBLIC + push | Xong | https://github.com/Tanloc0402/PhoneStore (PUBLIC theo yêu cầu giảng viên). Kiểm tra ẩn danh: 306/306 file, `.env` không có trên GitHub |
+| TiDB: kiểm tra kết nối TLS, tạo DB | Xong | TiDB v8.5.3, TLS 1.3 (`VERIFY_IDENTITY`, không cần file CA), tài khoản đủ quyền; bật `tidb_enable_check_constraint`; tạo `phonestore_test` (utf8mb4_unicode_ci) |
+| TiDB: Flyway + kiểm thử nghiệp vụ trên DB thử nghiệm | Xong | Flyway V1–V5 thành công, Hibernate validate PASS; PK 19 / FK 20 / UNIQUE 18 / CHECK 21 khớp MySQL, đủ 61 index (TiDB thêm 10 index `fk_*`); CHECK + FK chặn đúng; **api-e2e 104/104 PASS** (gồm đặt hàng đồng thời, không hoàn kho 2 lần); readonly-check-api 35/35 PASS |
+| Bảo vệ mật khẩu admin demo | Xong | `DemoAdminPasswordGuard`: profile prod bắt buộc `ADMIN_PASSWORD` (≥12 ký tự), tự thay `Admin@123`, thu hồi refresh token; thiếu biến thì không khởi động. 5 unit test + kiểm thử thực tế trên TiDB (mật khẩu cũ 401, mới 200) |
 | TiDB: database production `phonestore` | Chưa làm | Flyway V1–V5 tạo bảng + dữ liệu mẫu (không import trùng) |
 | Render: backend Free + static site | Chưa làm | Blueprint `render.yaml` |
 | Kiểm thử online, tài liệu triển khai | Chưa làm | |

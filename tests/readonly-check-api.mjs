@@ -5,6 +5,7 @@
  * KHONG tao, sua, xoa du lieu nghiep vu. Dang nhap chi ghi them 1 dong refresh_tokens.
  *
  * Cach chay (Backend dang chay):  node tests/readonly-check-api.mjs [http://localhost:8080/api]
+ * Ban online: dat bien moi truong ADMIN_PASSWORD (mat khau admin online) truoc khi chay.
  */
 const API = process.argv[2] || 'http://localhost:8080/api';
 const results = [];
@@ -26,7 +27,7 @@ async function get(path, token) {
   return { status: r.status, body };
 }
 
-const admin = await login('admin@phonestore.vn', 'Admin@123');
+const admin = await login('admin@phonestore.vn', process.env.ADMIN_PASSWORD || 'Admin@123');
 const cust = await login('customer@phonestore.vn', 'Customer@123');
 check('Dang nhap 2 tai khoan demo', !!admin && !!cust);
 
