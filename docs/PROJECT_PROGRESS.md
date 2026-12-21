@@ -61,6 +61,10 @@ Cập nhật: 22/12/2026
 | TiDB: kiểm tra kết nối TLS, tạo DB | Xong | TiDB v8.5.3, TLS 1.3 (`VERIFY_IDENTITY`, không cần file CA), tài khoản đủ quyền; bật `tidb_enable_check_constraint`; tạo `phonestore_test` (utf8mb4_unicode_ci) |
 | TiDB: Flyway + kiểm thử nghiệp vụ trên DB thử nghiệm | Xong | Flyway V1–V5 thành công, Hibernate validate PASS; PK 19 / FK 20 / UNIQUE 18 / CHECK 21 khớp MySQL, đủ 61 index (TiDB thêm 10 index `fk_*`); CHECK + FK chặn đúng; **api-e2e 104/104 PASS** (gồm đặt hàng đồng thời, không hoàn kho 2 lần); readonly-check-api 35/35 PASS |
 | Bảo vệ mật khẩu admin demo | Xong | `DemoAdminPasswordGuard`: profile prod bắt buộc `ADMIN_PASSWORD` (≥12 ký tự), tự thay `Admin@123`, thu hồi refresh token; thiếu biến thì không khởi động. 5 unit test + kiểm thử thực tế trên TiDB (mật khẩu cũ 401, mới 200) |
-| TiDB: database production `phonestore` | Chưa làm | Flyway V1–V5 tạo bảng + dữ liệu mẫu (không import trùng) |
-| Render: backend Free + static site | Chưa làm | Blueprint `render.yaml` |
-| Kiểm thử online, tài liệu triển khai | Chưa làm | |
+| TiDB: database production `phonestore` | Xong | Tạo rỗng, Flyway V1–V5 chạy khi backend Render khởi động lần đầu. Dữ liệu mẫu khớp MySQL local (roles 2, brands 5, categories 3, products 23, ảnh 23, thông số 184, coupons 4); PK/FK/UNIQUE/CHECK = 19/20/18/21 |
+| Render backend (Free, Docker) | Xong | https://phonestore-backend-ygms.onrender.com – `/api/health` UP (database UP) |
+| Render frontend (Static Site) | Xong | https://phonestore-frontend-oxlu.onrender.com – rewrite `/api/*`, `/uploads/*` sang backend, `/*` → `/index.html` |
+| Sửa lỗi "Không thể kết nối tới máy chủ" | Xong | Nguyên nhân: static site build không có `VITE_API_BASE_URL` nên bundle gọi `http://localhost:8080/api`. Sửa: bản build production mặc định `/api` (commit `3e4054b`); `tests/check-frontend-dist.mjs` chặn lỗi tái diễn |
+| Kiểm thử online | Xong (trừ admin) | `tests/online-check.mjs --write`: 35/35 PASS bằng Chrome thật – sản phẩm, ảnh, danh mục/thương hiệu, F5, cookie `ps_refresh` (HttpOnly, Secure, SameSite=Strict, cùng tên miền), phân quyền, đăng ký, giỏ hàng, 1 đơn COD thử nghiệm (đã hủy, tồn kho hoàn lại). Đăng nhập admin online cần mật khẩu do người dùng giữ |
+| Tài liệu triển khai | Chưa làm | GITHUB/TIDB/RENDER_DEPLOYMENT.md, FINAL_DEPLOYMENT_REPORT.md |
+| Xóa `phonestore_test` | Chờ người dùng xác nhận | |
